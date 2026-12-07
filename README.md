@@ -311,7 +311,7 @@ The accuracy curve displays the changes in training and validation accuracy acro
 
 The loss curve illustrates how training and validation loss change throughout the training process.
 
-![Training and Validation Loss](images/loss_curve.png)
+<img src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_webp/cloudinary-tools-uploads/meoj9qmmrewierdvizxt" alt="Loss" border="0">
 
 > **Note:** Place your actual accuracy and loss graph images inside an `images` folder in the repository. Update the image paths above if your filenames are different.
 
