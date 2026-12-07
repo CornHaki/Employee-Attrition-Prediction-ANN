@@ -305,7 +305,7 @@ The notebook includes Matplotlib visualizations to monitor the ANN's performance
 
 The accuracy curve displays the changes in training and validation accuracy across epochs.
 
-![Training and Validation Accuracy](images/accuracy_curve.png)
+<a href='https://drive.google.com/file/d/1Y73nWbIi2nndiXRxg-xUYamBkLW0-LVO/view?usp=sharing', 
 
 ### 2. Loss Curve
 
