@@ -1,217 +1,418 @@
-IBM HR Analytics: Employee Attrition Prediction using ANN
+# IBM HR Analytics: Employee Attrition Prediction using ANN
 
-This project builds an Artificial Neural Network (ANN) using TensorFlow/Keras to predict employee attrition based on the IBM HR Analytics Employee Attrition & Performance dataset. It demonstrates end-to-end data preprocessing, handling class imbalance with class weights, regularization with Dropout and Early Stopping, and model evaluation.
+This project uses an **Artificial Neural Network (ANN)** built with **TensorFlow and Keras** to predict employee attrition based on the IBM HR Analytics Employee Attrition & Performance dataset.
 
-📊 Dataset Overview
+The project demonstrates an end-to-end machine learning workflow, including data preprocessing, categorical encoding, feature scaling, class imbalance handling, neural network development, regularization, and model evaluation.
 
-Source: IBM HR Analytics Attrition Dataset (Kaggle)
+## 📌 Table of Contents
 
-File: WA_Fn-UseC_-HR-Employee-Attrition.csv
+- [Project Overview](#-project-overview)
+- [Dataset Overview](#-dataset-overview)
+- [Technologies Used](#-technologies-used)
+- [Data Preprocessing](#-data-preprocessing)
+- [Handling Class Imbalance](#-handling-class-imbalance)
+- [ANN Model Architecture](#-ann-model-architecture)
+- [Model Training Configuration](#-model-training-configuration)
+- [Model Evaluation](#-model-evaluation)
+- [Training Performance Visualization](#-training-performance-visualization)
+- [Getting Started](#-getting-started)
+- [Future Improvements](#-future-improvements)
 
-Shape: 1,470 rows × 35 columns
+## 🎯 Project Overview
 
-Data Quality: 0 missing values, 0 duplicate rows.
+Employee attrition refers to the gradual reduction in an organization's workforce when employees leave their jobs.
 
-Target Variable (Attrition):
+The objective of this project is to develop an ANN-based binary classification model that predicts whether an employee is likely to leave the organization based on various factors, such as:
 
-No (0): 1,233 employees (~83.9%)
+- Age
+- Department
+- Job Role
+- Monthly Income
+- Job Satisfaction
+- Work Experience
+- Work-Life Balance
+- Overtime
+- Years at Company
 
-Yes (1): 237 employees (~16.1%)
+The target variable is **Attrition**, which has two possible outcomes:
 
-🛠️ Data Preprocessing
+- `0` – No Attrition
+- `1` – Yes Attrition
 
-Feature Removal: Dropped non-informative identifier and constant columns: EmployeeNumber, EmployeeCount, StandardHours, and Over18.
+## 📊 Dataset Overview
 
-Binary Encoding: Mapped binary categorical features (Attrition, Gender, OverTime) to 0 and 1.
+| Property | Description |
+|---|---|
+| Dataset | IBM HR Analytics Employee Attrition & Performance |
+| Source | Kaggle |
+| File Name | `WA_Fn-UseC_-HR-Employee-Attrition.csv` |
+| Total Rows | 1,470 |
+| Total Columns | 35 |
+| Missing Values | 0 |
+| Duplicate Rows | 0 |
 
-One-Hot Encoding: Applied pd.get_dummies(..., drop_first=True) to multi-class categorical columns (BusinessTravel, Department, EducationField, JobRole, MaritalStatus), resulting in 44 input features.
+### Target Variable Distribution
 
-Train-Test Split: Split the dataset into 80% training (1,176 samples) and 20% testing (294 samples) using random_state=1.
+The dataset contains an imbalanced target variable:
 
-Feature Scaling: Standardized all features using StandardScaler fitted strictly on the training set.
+| Attrition | Count | Percentage |
+|---|---:|---:|
+| No (0) | 1,233 | 83.9% |
+| Yes (1) | 237 | 16.1% |
+| **Total** | **1,470** | **100%** |
 
-⚖️ Handling Class Imbalance
+This imbalance is important because a model trained without appropriate adjustments may become biased toward predicting the majority class.
 
-The training set is heavily imbalanced (997 No vs. 179 Yes). Without adjustment, a standard neural network tends to default to predicting the majority class (0).
+## 🛠️ Technologies Used
 
-To address this, inverse-frequency class weights were computed using scikit-learn's compute_class_weight('balanced'):
+The following tools and libraries were used:
 
-Class 0 (No Attrition): 0.59
+- **Python** – Primary programming language
+- **NumPy** – Numerical computations
+- **Pandas** – Data manipulation and analysis
+- **Scikit-learn** – Data preprocessing, train-test splitting, class weights, and evaluation
+- **TensorFlow** – Deep learning framework
+- **Keras** – ANN model development
+- **Matplotlib** – Training performance visualization
+- **Jupyter Notebook** – Development environment
 
-Class 1 (Attrition): 3.28
+## 🧹 Data Preprocessing
 
-Passing these weights to model.fit() penalizes errors on the minority class roughly 5.5× more heavily during backpropagation, enabling the model to actively learn attrition patterns.
+Before training the ANN, the dataset was cleaned and transformed into a suitable numerical format.
 
-🧠 Model Architecture
+### 1. Feature Removal
 
-A lightweight Sequential Artificial Neural Network built with Keras (639 trainable parameters):
+The following columns were removed:
 
-Layer (Type)
+| Column | Reason |
+|---|---|
+| EmployeeNumber | Employee identifier, not useful as a predictive feature |
+| EmployeeCount | Constant column |
+| StandardHours | Constant column |
+| Over18 | Constant column |
 
-Output Shape
+### 2. Binary Encoding
 
-Activation
+Binary categorical features were converted into numerical values:
 
-Parameters
+- `Attrition`: No → 0, Yes → 1
+- `Gender`: Female → 0, Male → 1
+- `OverTime`: No → 0, Yes → 1
 
-Input
+### 3. One-Hot Encoding
 
-(None, 44)
+One-Hot Encoding was applied to multi-category categorical features using:
 
-—
+```python
+pd.get_dummies(data, drop_first=True)
+```
 
-0
+The following columns were encoded:
 
-Dense
+- BusinessTravel
+- Department
+- EducationField
+- JobRole
+- MaritalStatus
 
-(None, 11)
+The `drop_first=True` parameter removes the first category from each encoded feature to avoid redundant dummy variables.
 
-ReLU
+After preprocessing, the dataset contained **44 input features**.
 
-495
+### 4. Train-Test Split
 
-Dropout (0.2)
+The dataset was divided into training and testing sets:
 
-(None, 11)
+| Dataset | Samples | Percentage |
+|---|---:|---:|
+| Training Set | 1,176 | 80% |
+| Testing Set | 294 | 20% |
 
-—
+The split was performed using:
 
-0
+```python
+train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=1
+)
+```
 
-Dense
+### 5. Feature Scaling
 
-(None, 11)
+`StandardScaler` was used to standardize the input features.
 
-ReLU
+The scaler was fitted only on the training data and then applied to the test data to prevent data leakage.
 
-132
+```python
+from sklearn.preprocessing import StandardScaler
 
-Dropout (0.2)
+scaler = StandardScaler()
 
-(None, 11)
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+```
 
-—
+## ⚖️ Handling Class Imbalance
 
-0
+One of the main challenges in this dataset is the imbalance between employees who leave and those who stay.
 
-Dense (Output)
+The training dataset contains:
 
-(None, 1)
+- **997 employees** with No Attrition (Class 0)
+- **179 employees** with Yes Attrition (Class 1)
 
-Sigmoid
+A model trained without addressing this imbalance may favor the majority class and fail to identify employees who are likely to leave.
 
-12
+### Class Weight Calculation
 
-Training Configuration
+To address this issue, inverse-frequency class weights were calculated using Scikit-learn's `compute_class_weight()`.
 
-Loss Function: binary_crossentropy
+```python
+from sklearn.utils.class_weight import compute_class_weight
 
-Optimizer: Adam
+class_weights = compute_class_weight(
+    class_weight='balanced',
+    classes=np.unique(y_train),
+    y=y_train
+)
+```
 
-Validation Split: 20% of the training data
+The calculated class weights were:
 
-Callbacks: EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)
+| Class | Description | Weight |
+|---|---|---:|
+| 0 | No Attrition | 0.59 |
+| 1 | Yes Attrition | 3.28 |
 
-📈 Evaluation Results
+The minority class receives a higher weight, meaning that misclassifying an employee who leaves has a greater impact on the training loss.
 
-Evaluated on the unseen test set (294 employees) using a 0.5 probability threshold:
+These weights were passed to `model.fit()` during training.
 
-Confusion Matrix
+## 🧠 ANN Model Architecture
 
+A lightweight Sequential Artificial Neural Network was developed using TensorFlow/Keras.
 
+The network consists of:
 
-Predicted: No (0)
+- One input layer with 44 features
+- Two hidden Dense layers with 11 neurons each
+- Dropout layers for regularization
+- One output neuron with Sigmoid activation
 
-Predicted: Yes (1)
+### Model Architecture Summary
 
-Actual: No (0)
+| Layer | Output Shape | Activation | Parameters |
+|---|---|---|---:|
+| Input | (None, 44) | — | 0 |
+| Dense | (None, 11) | ReLU | 495 |
+| Dropout (0.2) | (None, 11) | — | 0 |
+| Dense | (None, 11) | ReLU | 132 |
+| Dropout (0.2) | (None, 11) | — | 0 |
+| Dense (Output) | (None, 1) | Sigmoid | 12 |
+| **Total** | | | **639** |
 
-145
+**Total trainable parameters: 639**
 
-91
+### Why These Layers?
 
-Actual: Yes (1)
+**ReLU Activation**
 
-29
+ReLU is used in the hidden layers to introduce non-linearity and help the network learn complex patterns.
 
-29
+**Dropout (0.2)**
 
-Classification Report
+Dropout randomly disables 20% of the neurons during training to reduce overfitting and improve generalization.
 
-Class
+**Sigmoid Activation**
 
-Precision
+The output layer uses Sigmoid activation to produce a probability between 0 and 1 for binary classification.
 
-Recall
+## ⚙️ Model Training Configuration
 
-F1-Score
+The following configuration was used to train the ANN:
 
-Support
+| Parameter | Configuration |
+|---|---|
+| Model | Sequential ANN |
+| Optimizer | Adam |
+| Loss Function | Binary Crossentropy |
+| Evaluation Metric | Accuracy |
+| Validation Split | 20% |
+| Dropout Rate | 0.2 |
+| Early Stopping Monitor | `val_loss` |
+| Early Stopping Patience | 5 |
+| Restore Best Weights | True |
 
-0 (No Attrition)
+### Early Stopping
 
-0.83
+Early Stopping was implemented to monitor validation loss during training.
 
-0.61
+```python
+EarlyStopping(
+    monitor='val_loss',
+    patience=5,
+    restore_best_weights=True
+)
+```
 
-0.71
+This callback stops training when the validation loss fails to improve for five consecutive epochs and restores the model weights from the best validation-loss epoch.
 
-236
+## 📈 Model Evaluation
 
-1 (Attrition)
+The trained model was evaluated on the unseen test dataset containing **294 employees**.
 
-0.24
+A probability threshold of `0.5` was used to convert predicted probabilities into binary class labels.
 
-0.50
+### Confusion Matrix
 
-0.33
+The confusion matrix summarizes the model's predictions:
 
-58
+| Actual / Predicted | No (0) | Yes (1) |
+|---|---:|---:|
+| **No (0)** | 145 | 91 |
+| **Yes (1)** | 29 | 29 |
 
-Accuracy
+Where:
 
+- **True Negative (TN):** 145 – Correctly predicted employees who stayed.
+- **False Positive (FP):** 91 – Predicted attrition, but the employees stayed.
+- **False Negative (FN):** 29 – Failed to identify employees who left.
+- **True Positive (TP):** 29 – Correctly identified employees who left.
 
+### Classification Report
 
+| Class | Precision | Recall | F1-Score | Support |
+|---|---:|---:|---:|---:|
+| 0 (No Attrition) | 0.83 | 0.61 | 0.71 | 236 |
+| 1 (Attrition) | 0.24 | 0.50 | 0.33 | 58 |
+| **Accuracy** | | | **0.59** | **294** |
 
+### Understanding the Results
 
-0.59
+- **Accuracy (59%):** The model correctly classified approximately 59% of the test samples.
+- **Precision (0.24) for Class 1:** Of the employees predicted to leave, approximately 24% actually left.
+- **Recall (0.50) for Class 1:** The model identified 50% of the employees who actually left.
+- **F1-Score (0.33) for Class 1:** Indicates that there is still considerable room for improvement in balancing precision and recall.
 
-294
+Since employee attrition is an imbalanced classification problem, accuracy alone is not sufficient to evaluate model performance. Precision, recall, and F1-score are also important.
 
-The notebook also includes Matplotlib plots tracking Training vs. Validation Loss and Training vs. Validation Accuracy across epochs.
+## 📉 Training Performance Visualization
 
-🚀 Getting Started
+The notebook includes Matplotlib visualizations to monitor the ANN's performance during training.
 
-Prerequisites
+### 1. Accuracy Curve
 
-Make sure you have Python 3.x installed along with the following libraries:
+The accuracy curve displays the changes in training and validation accuracy across epochs.
 
-pip install numpy pandas scikit-learn tensorflow matplotlib kagglehub
+![Training and Validation Accuracy](images/accuracy_curve.png)
 
+### 2. Loss Curve
 
-Running the Notebook
+The loss curve illustrates how training and validation loss change throughout the training process.
 
-Clone this repository:
+![Training and Validation Loss](images/loss_curve.png)
 
+> **Note:** Place your actual accuracy and loss graph images inside an `images` folder in the repository. Update the image paths above if your filenames are different.
+
+## 🚀 Getting Started
+
+Follow these steps to run the project locally.
+
+### Prerequisites
+
+Make sure you have Python 3.x and Jupyter Notebook installed.
+
+### 1. Clone the Repository
+
+```bash
 git clone https://github.com/<your-username>/<your-repo-name>.git
+```
+
+Navigate to the project directory:
+
+```bash
 cd <your-repo-name>
+```
 
+### 2. Install Dependencies
 
-Download the dataset from Kaggle (or run the notebook directly in a Kaggle environment).
+Install the required Python libraries:
 
-Update the CSV file path in pd.read_csv(...) if running locally.
+```bash
+pip install numpy pandas scikit-learn tensorflow matplotlib kagglehub jupyter
+```
 
-Open and run the Jupyter Notebook:
+### 3. Download the Dataset
 
+Download the **IBM HR Analytics Employee Attrition & Performance** dataset from Kaggle.
+
+Dataset file:
+
+```text
+WA_Fn-UseC_-HR-Employee-Attrition.csv
+```
+
+Place the CSV file in the appropriate project directory or update the file path in the notebook's `pd.read_csv()` statement.
+
+### 4. Run the Jupyter Notebook
+
+Start Jupyter Notebook:
+
+```bash
 jupyter notebook
+```
 
+Open the project notebook and execute the cells sequentially.
 
-💡 Future Improvements
+## 💡 Future Improvements
 
-Hyperparameter Tuning: Experiment with learning rates, layer sizes, and batch sizes to prevent early stopping at epoch 1–6.
+Although the ANN provides a starting point for predicting employee attrition, several improvements can be explored.
 
-Threshold Optimization: Adjust the classification threshold (currently 0.5) using ROC-AUC or Precision-Recall curves to better balance precision and recall for class 1.
+### 1. Hyperparameter Tuning
 
-Alternative Resampling: Compare class weighting against SMOTE or random oversampling.
+Experiment with different:
 
-Model Comparison: Benchmark the ANN against tree-based models like Random Forest, XGBoost, or LightGBM, which often excel on tabular HR datasets.
+- Learning rates
+- Hidden layer sizes
+- Number of hidden layers
+- Batch sizes
+- Dropout rates
+
+Investigate training stability and the early stopping behavior observed around epochs 1–6.
+
+### 2. Threshold Optimization
+
+The current classification threshold is `0.5`.
+
+Experiment with different thresholds using ROC-AUC and Precision-Recall curves to find a better balance between precision and recall for the minority class.
+
+### 3. Alternative Resampling Techniques
+
+Compare class weighting with other approaches, such as:
+
+- SMOTE (Synthetic Minority Over-sampling Technique)
+- Random Oversampling
+
+### 4. Model Comparison
+
+Compare the ANN's performance against traditional machine learning algorithms, such as:
+
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- XGBoost
+- LightGBM
+
+These comparisons can help determine which model performs better on structured HR data.
+
+## 👨‍💻 Author
+
+**Dimpal Baishya**
+
+- GitHub: [CornHaki](https://github.com/CornHaki)
+- LinkedIn: [Dimpal Baishya](https://www.linkedin.com/in/dimpalbaishya/)
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star!
